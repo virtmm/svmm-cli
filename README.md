@@ -10,8 +10,9 @@ pools and volumes, networks, commands and their results, users and tokens, the a
 
 The only thing left out is what the API leaves out: the graphical and serial consoles.
 
-> **Status: design only.** This repository holds no code yet. This page says what `svmmctl` is meant
-> to be, so that the first commands follow it.
+> **Status: early.** `whoami`, `api`, `clusters`, `hosts`, `vms`, `vm show`, the power actions and
+> `command` work; the others follow. This page says what `svmmctl` is meant to be, so that the next
+> commands follow it.
 
 ## Authentication
 
@@ -29,8 +30,9 @@ An API token, and nothing else. There is no user name and password login in `svm
 
 The token is sent as `Authorization: Bearer <token>` on every request. Prefer the environment variable
 or a token file to a command line option: the arguments of a program are visible to the other users of
-the machine. A server with a certificate from a private CA is trusted with a CA file, not by turning
-verification off.
+the machine: `SVMM_TOKEN_FILE` names a file that holds the token. A server with a certificate from a
+private CA is trusted with a CA file (`SVMM_CA`, PEM), not by turning verification off. Only `https://`
+servers are accepted, and redirects are never followed, so the token cannot be sent anywhere else.
 
 ## Using it
 
@@ -41,9 +43,10 @@ table for people, or the server's JSON for scripts.
 svmmctl whoami                       # who the token is, its role and clusters
 svmmctl clusters                     # the clusters you can see
 svmmctl hosts                        # their hosts
-svmmctl vms                          # every VM
-svmmctl vm start AGENT UUID          # power actions: start, stop, force-stop, reboot, pause, resume
-svmmctl command ID                   # the state and the result of a command
+svmmctl vms -state running          # VMs; filters -q TEXT, -cluster ID, -host UUID, -state STATE
+svmmctl vm show web-1                # one VM in JSON; a VM is its name or AGENT_ID/UUID
+svmmctl vm start -wait 2m web-1      # power actions: start, stop, force_stop, reboot, pause, resume
+svmmctl command -wait 1m ID          # the state and the result of a command
 svmmctl api GET /vms                 # any API call: method, path and, when it takes one, a JSON body
 ```
 
